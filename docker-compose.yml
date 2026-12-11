@@ -1,0 +1,21 @@
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: rad-mosquitto
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./config/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    restart: unless-stopped
+
+  robotics-rad:
+    image: robotics-rad:latest
+    container_name: robotics-rad
+    depends_on:
+      - mosquitto
+    command: >
+      bash -c "source /opt/ros/lyrical/setup.bash &&
+      source /workspace/ros2_ws/install/setup.bash &&
+      ros2 run robotics_rad gripper_iodd_node"
+    restart: unless-stopped
